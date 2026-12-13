@@ -32,7 +32,7 @@ jobs:
         run: |
           corepack enable
           yarn --version
-          yarn install --immutable || yarn install
+          yarn install --no-immutable
 
       - name: Android NDK, CMake and Rust targets
         run: |
