@@ -29,7 +29,10 @@ jobs:
           java-version: 17
 
       - name: Install JS dependencies
-        run: yarn install --frozen-lockfile
+        run: |
+          corepack enable
+          yarn --version
+          yarn install --immutable || yarn install
 
       - name: Android NDK, CMake and Rust targets
         run: |
