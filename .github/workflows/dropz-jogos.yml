@@ -1,0 +1,63 @@
+name: DROPZ Jogos
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dropz-jogos
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: yarn
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install JS dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Android NDK, CMake and Rust targets
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;23.1.7779620" "cmake;3.22.1" > /dev/null
+          rustup target add armv7-linux-androideabi aarch64-linux-android
+
+      - name: Build the release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleProdRelease --no-daemon --stacktrace \
+            -PXSTREAMING_RELEASE_STORE_FILE=dropz.jks \
+            -PXSTREAMING_RELEASE_KEY_ALIAS=dropz \
+            -PXSTREAMING_RELEASE_STORE_PASSWORD=dropzjogos \
+            -PXSTREAMING_RELEASE_KEY_PASSWORD=dropzjogos
+
+      - name: Publish the rolling build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk=$(find android/app/build/outputs/apk -name '*.apk' | head -1)
+          test -n "$apk"
+          cp "$apk" DROPZ-Jogos.apk
+          echo $(( GITHUB_RUN_NUMBER + 10 )) > DROPZ-Jogos.txt
+          ls -la DROPZ-Jogos.apk
+          gh release delete dropz-jogos-latest --yes --cleanup-tag || true
+          gh release create dropz-jogos-latest DROPZ-Jogos.apk DROPZ-Jogos.txt \
+            --title "DROPZ Jogos build $(cat DROPZ-Jogos.txt)" \
+            --notes "Rolling build of DROPZ Jogos (fork of XStreaming, AGPL-3.0). Commit ${GITHUB_SHA::7}." \
+            --prerelease --target "$GITHUB_SHA"

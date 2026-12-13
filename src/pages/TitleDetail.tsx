@@ -406,6 +406,25 @@ function TitleDetail({ navigation, route }) {
     });
   }, [route.params?.titleItem, route.params?.productId, navigation]);
 
+  // DROPZ Jogos: a title opened from the games grid starts by itself (one click = playing).
+  // autoStart carries a fresh value per click, so coming back from the stream does not restart it.
+  const autoStartedRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const token = route.params?.autoStart ? String(route.params.autoStart) : '';
+    if (!token || !titleItem || autoStartedRef.current === token) {
+      return;
+    }
+    if (!settings || Object.keys(settings).length === 0) {
+      return;
+    }
+    autoStartedRef.current = token;
+    const timer = setTimeout(() => {
+      handleStartGame();
+    }, 400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.params?.autoStart, titleItem, settings]);
+
   const handleStartGame = async () => {
     const titleId = titleItem.titleId || titleItem.XCloudTitleId;
     log.info('HandleStartCloudGame titleId:', titleId);

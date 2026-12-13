@@ -85,7 +85,8 @@ android {
         }
     }
     defaultConfig {
-        versionCode 1
+        // DROPZ Jogos: installs over the light app (versionCode 2), so every CI build is newer.
+        versionCode ((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger() + 10)
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
 //        applicationId "com.gamepass"
@@ -108,7 +109,7 @@ android {
         }
         prod {
             dimension "environment"
-            applicationId "com.xstreaming"
+            applicationId "br.lipe.dropzjogos"
         }
     }
     signingConfigs {
@@ -176,6 +177,11 @@ def nanoRustTargetMap = [
 ]
 
 def nanoRustHostTag = { ndkDir ->
+    // DROPZ: the fork is built on GitHub's Linux runners.
+    def linuxTag = file("${ndkDir}/toolchains/llvm/prebuilt/linux-x86_64")
+    if (linuxTag.exists()) {
+        return "linux-x86_64"
+    }
     def armTag = file("${ndkDir}/toolchains/llvm/prebuilt/darwin-arm64")
     if (armTag.exists()) {
         return "darwin-arm64"

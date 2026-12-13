@@ -313,13 +313,30 @@ function App() {
         return;
       }
 
-      const titleItem = findTitleByProductId(shortcut.productId);
+      let titleItem = findTitleByProductId(shortcut.productId);
       if (!titleItem) {
-        Alert.alert(t('Warning'), t('TitleShortcutExpired'));
-        return;
+        // DROPZ Jogos: the games grid knows every cloud title; the cached catalog here is often
+        // incomplete. Build the title from what the grid sent instead of refusing.
+        const cloudId = shortcut.xCloudTitleId || shortcut.titleId;
+        if (!cloudId) {
+          Alert.alert(t('Warning'), t('TitleShortcutExpired'));
+          return;
+        }
+        titleItem = {
+          productId: shortcut.productId,
+          ProductTitle: shortcut.titleName || cloudId,
+          titleId: cloudId,
+          XCloudTitleId: cloudId,
+          Image_Poster: shortcut.posterUrl
+            ? {URL: String(shortcut.posterUrl).replace(/^https:/, '')}
+            : undefined,
+        };
       }
 
-      navigationRef.navigate('TitleDetail', {titleItem});
+      navigationRef.navigate('TitleDetail', {
+        titleItem,
+        autoStart: shortcut.autoStart || undefined,
+      });
     },
     [t],
   );
@@ -346,7 +363,9 @@ function App() {
   }, [openTitleShortcut]);
 
   React.useEffect(() => {
-    if (!settings.check_update || updateCheckedRef.current) {
+    // DROPZ Jogos: updates come from the DROPZ build, never from upstream.
+    const dropzNoUpstreamUpdate = true;
+    if (dropzNoUpstreamUpdate || !settings.check_update || updateCheckedRef.current) {
       return;
     }
 

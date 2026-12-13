@@ -144,6 +144,9 @@ public class TitleShortcutManagerModule extends ReactContextBaseJavaModule {
         params.putString(EXTRA_TITLE_ID, intent.getStringExtra(EXTRA_TITLE_ID));
         params.putString(EXTRA_XCLOUD_TITLE_ID, intent.getStringExtra(EXTRA_XCLOUD_TITLE_ID));
         params.putString(EXTRA_TITLE_NAME, intent.getStringExtra(EXTRA_TITLE_NAME));
+        // DROPZ Jogos: the games grid also sends the cover and asks to start right away.
+        params.putString("posterUrl", intent.getStringExtra("posterUrl"));
+        params.putString("autoStart", intent.getStringExtra("autoStart"));
         return params;
     }
 

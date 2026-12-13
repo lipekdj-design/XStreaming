@@ -28,10 +28,10 @@
     <application
       android:name=".MainApplication"
       android:label="@string/app_name"
-      android:banner="@mipmap/ic_launcher"
-      android:icon="@mipmap/ic_launcher"
-      android:logo="@mipmap/ic_launcher"
-      android:roundIcon="@mipmap/ic_launcher"
+      android:banner="@drawable/dropz_banner"
+      android:icon="@drawable/dropz_icon"
+      android:logo="@drawable/dropz_icon"
+      android:roundIcon="@drawable/dropz_icon"
       android:isGame="true"
       android:appCategory="game"
       android:allowBackup="false"
@@ -70,6 +70,20 @@
         <intent-filter>
             <action android:name="android.intent.action.MAIN" />
             <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+        </intent-filter>
+      </activity>
+
+      <!-- DROPZ Jogos: the light games grid is what the launcher opens; it starts MainActivity for
+           the stream (and for the Xbox account screens). -->
+      <activity
+        android:name="br.lipe.dropzjogos.GamesActivity"
+        android:label="@string/app_name"
+        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
+        android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize"
+        android:windowSoftInputMode="stateAlwaysHidden|adjustNothing"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             <category android:name="android.intent.category.GAME" />
